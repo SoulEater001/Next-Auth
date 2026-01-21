@@ -5,17 +5,21 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { toast } from "sonner"
 
 export default function RegisterPage() {
   const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
 
   const handleRegister = async () => {
     setLoading(true)
-    setError("")
+    if (!email || !password) {
+      toast.warning("Email and password are required");
+      setLoading(false)
+      return
+    }
 
     const res = await fetch("/api/auth/register", {
       method: "POST",
@@ -24,10 +28,13 @@ export default function RegisterPage() {
     })
 
     if (res.ok) {
-      router.push("/login")
+      toast.success("Account created 🎉");
+
+      setTimeout(() => {
+        router.push("/login")
+      }, 1000)
     } else {
-      const data = await res.json()
-      setError(data.error || "Something went wrong")
+      toast.error("Registration failed");
     }
 
     setLoading(false)
@@ -58,8 +65,6 @@ export default function RegisterPage() {
               setPassword(e.target.value)
             }
           />
-
-          {error && <p className="text-sm text-red-500">{error}</p>}
 
           <Button
             className="w-full"

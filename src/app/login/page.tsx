@@ -5,12 +5,17 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
+import { toast } from "sonner"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
 
   const handleEmailLogin = async () => {
+    if (!email || !password) {
+      toast.warning("Email and password are required");
+      return
+    }
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -19,7 +24,13 @@ export default function LoginPage() {
     })
 
     if (res.ok) {
-      window.location.href = "/dashboard"
+      toast.success("Login Successful");
+
+      setTimeout(() => {
+        window.location.href = "/dashboard"
+      }, 800)
+    } else {
+      toast.error("Email or password is incorrect")
     }
   }
   return (
@@ -51,7 +62,10 @@ export default function LoginPage() {
           <Button
             variant="outline"
             className="w-full"
-            onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+            onClick={() => {
+              toast("Redirecting to Google…")
+              signIn("google", { callbackUrl: "/dashboard" })
+            }}
           >
             Sign in with Google
           </Button>
